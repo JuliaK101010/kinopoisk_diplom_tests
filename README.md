@@ -1,1 +1,0 @@
-# kinopoisk_diplom_tests
