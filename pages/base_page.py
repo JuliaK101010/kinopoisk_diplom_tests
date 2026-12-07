@@ -21,6 +21,8 @@ class BasePage:
         "or contains(., 'Accept') or contains(., 'Принять')]",
     )
 
+    POPUP_CLOSE_BUTTON: Locator = (By.CSS_SELECTOR, "[data-tid='CloseButton']")
+
     def __init__(self, driver: WebDriver, timeout: int = 10) -> None:
         self.driver: WebDriver = driver
         self.timeout: int = timeout
@@ -30,6 +32,7 @@ class BasePage:
     def open(self, url: str) -> None:
         self.driver.get(url)
         self.dismiss_cookie_banner()
+        self.dismiss_popup_banner()
 
     def find_visible(self, locator: Locator) -> WebElement:
         """Ожидает появления видимого элемента и возвращает его."""
@@ -82,6 +85,16 @@ class BasePage:
         try:
             button = WebDriverWait(self.driver, timeout).until(
                 EC.element_to_be_clickable(self.COOKIE_ALLOW_BUTTON)
+            )
+            button.click()
+        except TimeoutException:
+            pass
+
+    def dismiss_popup_banner(self, timeout: int = 3) -> None:
+        """Закрывает всплывающее промо-окно, если оно отображается."""
+        try:
+            button = WebDriverWait(self.driver, timeout).until(
+                EC.element_to_be_clickable(self.POPUP_CLOSE_BUTTON)
             )
             button.click()
         except TimeoutException:
